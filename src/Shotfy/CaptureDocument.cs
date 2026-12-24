@@ -6,7 +6,7 @@ using PixelFormat = System.Drawing.Imaging.PixelFormat;
 
 namespace Shotfy;
 
-internal enum EditorTool { Pen, Rectangle, Highlighter, Crop }
+internal enum EditorTool { Pen, Rectangle, Highlighter, Blur, Crop }
 
 internal sealed class CaptureDocument : IDisposable
 {
@@ -66,6 +66,14 @@ internal sealed class CaptureDocument : IDisposable
                     image.Dispose();
                     image = clipped;
                 }
+                else if (edits[i] is Stroke { Tool: EditorTool.Blur } blur)
+                {
+                    var area = BlurArea(blur.Points[0], blur.Points[^1]);
+                    using var patch = BlurPatch(image, area, blur.Width);
+                    using var canvas = new SKCanvas(image);
+                    using var paint = new SKPaint { BlendMode = SKBlendMode.Src };
+                    canvas.DrawBitmap(patch, area.Left, area.Top, paint);
+                }
                 else if (edits[i] is Stroke stroke)
                 {
                     using var canvas = new SKCanvas(image);
@@ -75,6 +83,25 @@ internal sealed class CaptureDocument : IDisposable
             return image;
         }
         catch { image.Dispose(); throw; }
+    }
+
+    internal static SKRectI BlurArea(SKPoint first, SKPoint last)
+    {
+        var rect = RectangleBetween(first, last);
+        return rect.Width <= 0 || rect.Height <= 0 ? default : new SKRectI((int)rect.Left, (int)rect.Top,
+            (int)Math.Ceiling(rect.Right), (int)Math.Ceiling(rect.Bottom));
+    }
+
+    internal static SKBitmap BlurPatch(SKBitmap image, SKRectI area, int strength)
+    {
+        using var region = new SKBitmap();
+        if (!image.ExtractSubset(region, area)) throw new ArgumentOutOfRangeException(nameof(area));
+        using var filter = SKImageFilter.CreateBlur(strength, strength, SKShaderTileMode.Clamp);
+        using var paint = new SKPaint { ImageFilter = filter, BlendMode = SKBlendMode.Src };
+        var patch = new SKBitmap(ImageInfo(area.Width, area.Height));
+        using var canvas = new SKCanvas(patch);
+        canvas.DrawBitmap(region, 0, 0, paint);
+        return patch;
     }
 
     private static void DrawStroke(SKCanvas canvas, Stroke stroke)

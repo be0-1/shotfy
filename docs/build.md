@@ -10,7 +10,7 @@ Windows x64용 설치 파일을 만들려면 [Inno Setup 6](https://jrsoftware.o
 
 ```powershell
 dotnet publish .\src\Shotfy\shotfy.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o .\release\win-x64
-ISCC.exe /DAppVersion=1.0.5 .\installer\shotfy.iss
+ISCC.exe /DAppVersion=1.0.6 .\installer\shotfy.iss
 ```
 
 설치 파일은 `release\installer`에 생성됩니다. 직접 게시한 실행 파일을 옮길 때는 함께 생성된 `Assets` 폴더를 옮깁니다.

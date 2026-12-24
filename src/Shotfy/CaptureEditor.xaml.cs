@@ -98,6 +98,8 @@ internal partial class CaptureEditor : Window
         if (sender is not RadioButton { Tag: string name } || !Enum.TryParse(name, out EditorTool next))
             return;
         tool = next;
+        Tip.Visibility = Visibility.Collapsed;
+        Overlay.Cursor = System.Windows.Input.Cursors.Arrow;
         if (rendered is null) return;
         CancelGesture();
         cropArea = tool == EditorTool.Crop ? InitialCrop() : null;
@@ -154,9 +156,33 @@ internal partial class CaptureEditor : Window
         e.Handled = true;
     }
 
+    private void HideTip(object sender, MouseEventArgs e)
+    {
+        Tip.Visibility = Visibility.Collapsed;
+        Overlay.Cursor = System.Windows.Input.Cursors.Arrow;
+    }
+
+    private void UpdateTip(Point point)
+    {
+        if (tool is not (EditorTool.Pen or EditorTool.Highlighter) || !Overlay.IsMouseOver) return;
+        int width = points.Count > 0 ? gestureWidth : (int)StrokeSize.Value;
+        if (Tip.Visibility != Visibility.Visible || TipEdge.StrokeThickness != 1 / Scale)
+        {
+            TipHalo.Data = TipEdge.Data = tool == EditorTool.Pen
+                ? new EllipseGeometry(new Point(), width / 2d, width / 2d)
+                : new RectangleGeometry(ToRect(CaptureDocument.HighlighterMarks([default], width).First()));
+            TipHalo.StrokeThickness = 3 / Scale;
+            TipEdge.StrokeThickness = 1 / Scale;
+            Tip.Visibility = Visibility.Visible;
+            Overlay.Cursor = System.Windows.Input.Cursors.None;
+        }
+        Tip.RenderTransform = new TranslateTransform(point.X, point.Y);
+    }
+
     private void PreviewMove(object sender, MouseEventArgs e)
     {
         var point = Pointer(e);
+        UpdateTip(point);
         if (activeHandle != CropHandle.None)
         {
             cropArea = AdjustCrop(cropOrigin, activeHandle, point - dragStart, rendered.Width, rendered.Height);
@@ -170,9 +196,9 @@ internal partial class CaptureEditor : Window
             else
                 DrawOverlay();
         }
-        else
+        else if (cropArea is Rect area)
         {
-            Overlay.Cursor = cropArea is Rect area ? CropCursor(HitCrop(area, point)) : System.Windows.Input.Cursors.Cross;
+            Overlay.Cursor = CropCursor(HitCrop(area, point));
         }
     }
 
@@ -180,6 +206,7 @@ internal partial class CaptureEditor : Window
     {
         if (!Overlay.IsMouseCaptured) return;
         var point = Pointer(e);
+        UpdateTip(point);
         if (activeHandle != CropHandle.None)
         {
             cropArea = AdjustCrop(cropOrigin, activeHandle, point - dragStart, rendered.Width, rendered.Height);
@@ -190,7 +217,9 @@ internal partial class CaptureEditor : Window
         else if (points.Count > 0)
         {
             AddPoint(point);
-            if (tool != EditorTool.Rectangle || points[0] != points[^1])
+            if (tool == EditorTool.Blur
+                ? !CaptureDocument.BlurArea(points[0], points[^1]).IsEmpty
+                : tool != EditorTool.Rectangle || points[0] != points[^1])
                 document.AddStroke(tool, points.ToArray(), gestureColor, gestureWidth);
             points.Clear();
             Overlay.ReleaseMouseCapture();
@@ -224,7 +253,7 @@ internal partial class CaptureEditor : Window
     {
         var next = new SKPoint((float)point.X, (float)point.Y);
         if (next == points[^1]) return;
-        if (tool == EditorTool.Rectangle && points.Count == 2) points[1] = next;
+        if (tool is EditorTool.Rectangle or EditorTool.Blur && points.Count == 2) points[1] = next;
         else points.Add(next);
     }
 
@@ -306,6 +335,7 @@ internal partial class CaptureEditor : Window
     private void DrawOverlay()
     {
         Overlay.Children.Clear();
+        PreviewImage.Clip = null;
         strokePreview = null;
         CropActions.Visibility = cropArea.HasValue ? Visibility.Visible : Visibility.Collapsed;
         ImageFit.Margin = new Thickness(0, 0, 0, cropArea.HasValue ? CropActionSpace : 0);
@@ -332,6 +362,28 @@ internal partial class CaptureEditor : Window
         }
 
         if (points.Count == 0) return;
+        if (tool == EditorTool.Blur)
+        {
+            var selection = CaptureDocument.BlurArea(points[0], points[^1]);
+            if (selection.IsEmpty) return;
+            using var patch = CaptureDocument.BlurPatch(rendered, selection, gestureWidth);
+            var preview = new System.Windows.Controls.Image
+            {
+                Source = CaptureDocument.Preview(patch), Width = selection.Width, Height = selection.Height,
+                IsHitTestVisible = false
+            };
+            PreviewImage.Clip = new CombinedGeometry(GeometryCombineMode.Exclude,
+                new RectangleGeometry(new Rect(0, 0, rendered.Width, rendered.Height)),
+                new RectangleGeometry(ToRect(selection)));
+            WpfCanvas.SetLeft(preview, selection.Left);
+            WpfCanvas.SetTop(preview, selection.Top);
+            Overlay.Children.Add(preview);
+            var bounds = ToRect(selection);
+            AddBox(bounds, null, Brushes.White, 1 / Scale);
+            var border = AddBox(bounds, null, Brushes.Black, 1 / Scale);
+            border.StrokeDashArray = new DoubleCollection { 5, 4 };
+            return;
+        }
         var brush = Ink(gestureColor);
         if (tool == EditorTool.Rectangle)
         {
@@ -378,7 +430,7 @@ internal partial class CaptureEditor : Window
         }
     }
 
-    private void AddBox(Rect bounds, Brush? fill, Brush stroke, double thickness)
+    private RectangleShape AddBox(Rect bounds, Brush? fill, Brush stroke, double thickness)
     {
         var box = new RectangleShape
         {
@@ -388,6 +440,7 @@ internal partial class CaptureEditor : Window
         WpfCanvas.SetLeft(box, bounds.X);
         WpfCanvas.SetTop(box, bounds.Y);
         Overlay.Children.Add(box);
+        return box;
     }
 
     private static Rect ToRect(SKRect rect) => new(rect.Left, rect.Top, rect.Width, rect.Height);

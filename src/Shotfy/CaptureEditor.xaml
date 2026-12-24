@@ -113,8 +113,9 @@
             </Border>
             <WrapPanel DockPanel.Dock="Top" Margin="12,8,9,2">
                 <RadioButton x:Name="PenTool" Content="펜" GroupName="Tool" Tag="Pen" Checked="SelectTool" Style="{StaticResource Tool}"/>
-                <RadioButton x:Name="RectangleTool" Content="사각형" GroupName="Tool" Tag="Rectangle" Checked="SelectTool" Style="{StaticResource Tool}"/>
                 <RadioButton x:Name="HighlightTool" Content="형광펜" GroupName="Tool" Tag="Highlighter" Checked="SelectTool" Style="{StaticResource Tool}"/>
+                <RadioButton x:Name="RectangleTool" Content="사각형" GroupName="Tool" Tag="Rectangle" Checked="SelectTool" Style="{StaticResource Tool}"/>
+                <RadioButton x:Name="BlurTool" Content="블러" GroupName="Tool" Tag="Blur" Checked="SelectTool" Style="{StaticResource Tool}" ToolTip="드래그한 영역에 블러 적용 · 굵기로 강도 조절"/>
                 <RadioButton x:Name="CropTool" Content="크롭" GroupName="Tool" Tag="Crop" Checked="SelectTool" Style="{StaticResource Tool}"/>
                 <Separator Margin="4,3,7,7" Width="1" Background="{StaticResource Border}"/>
                 <RadioButton x:Name="BlackChip" GroupName="Color" Tag="#191919" ToolTip="검정" AutomationProperties.Name="검정" Checked="SelectColor" Style="{StaticResource Chip}">
@@ -158,7 +159,11 @@
                         <Grid x:Name="PixelSurface" ClipToBounds="True" Background="{StaticResource Checkerboard}">
                             <Image x:Name="PreviewImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Canvas x:Name="Overlay" Background="Transparent" MouseLeftButtonDown="PreviewDown"
-                                MouseMove="PreviewMove" MouseLeftButtonUp="PreviewUp" LostMouseCapture="PreviewLostCapture"/>
+                                MouseEnter="PreviewMove" MouseLeave="HideTip" MouseMove="PreviewMove" MouseLeftButtonUp="PreviewUp" LostMouseCapture="PreviewLostCapture"/>
+                            <Canvas x:Name="Tip" IsHitTestVisible="False" Visibility="Collapsed">
+                                <Path x:Name="TipHalo" Stroke="White"/>
+                                <Path x:Name="TipEdge" Stroke="Black"/>
+                            </Canvas>
                         </Grid>
                     </Viewbox>
                     <Canvas x:Name="CropActionLayer" LayoutUpdated="CropLayoutUpdated">

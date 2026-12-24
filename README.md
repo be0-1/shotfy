@@ -4,9 +4,13 @@
 
 Windows 11용 트레이 캡처 앱입니다. 전체화면, 활성 윈도우, 영역을 캡처하고 PNG·JPG·WebP로 저장하거나 클립보드에 복사할 수 있습니다.
 
-[**최신 Windows x64 설치 파일**](https://github.com/BE0X01/Shotify/releases/latest)
+**Windows x64 · v1.0.6**  ·  [설치판 다운로드](https://github.com/BE0X01/Shotify/releases/download/v1.0.6/shotfy-setup-1.0.6-win-x64.exe)  ·  [무설치판 다운로드](https://github.com/BE0X01/Shotify/releases/download/v1.0.6/shotfy-portable-1.0.6-win-x64.zip)  ·  [최신 릴리스](https://github.com/BE0X01/Shotify/releases/latest)
+
+v1.0.6에서 [블러 도구](#블러로-일부만-흐리게-하기)를 추가하고 앱, 트레이, 알림, 설치 프로그램의 아이콘을 새 디자인으로 바꿨습니다.
 
 ## 설치와 시작
+
+무설치판은 ZIP 전체를 풀고 `Assets` 폴더와 같은 위치에 있는 `shotfy.exe`를 실행합니다. 설치판은 아래 순서로 시작합니다.
 
 1. 최신 릴리즈에서 `shotfy-setup-<버전>-win-x64.exe`를 받아 실행합니다.
 2. 기본 설치 위치는 `C:\Program Files\Shotfy`입니다. 다른 위치를 선택하면 마지막 폴더를 `Shotfy`로 맞춥니다.
@@ -38,7 +42,19 @@ Windows 11용 트레이 캡처 앱입니다. 전체화면, 활성 윈도우, 영
 
 ## 캡처 후 편집
 
-**캡처 → 캡처 후 편집기 열기**를 켜면 자동 저장을 미루고 편집기를 엽니다. 펜과 사각형 테두리는 색과 굵기를 공유하고, 형광펜은 고정 노란색으로 표시합니다. 크롭은 이미지 전체에서 시작합니다. 손잡이로 크기를 조절하거나 가운데를 끌어 이동한 뒤, 선택 영역 아래에서 **크롭 적용** 또는 **크롭 취소**를 누릅니다.
+**캡처 → 캡처 후 편집기 열기**를 켜면 자동 저장을 미루고 편집기를 엽니다. 펜과 사각형은 선택한 색과 굵기를 사용하고, 형광펜은 노란색으로 표시합니다. 펜은 원형, 형광펜은 세로 직사각형 커서로 실제 그려질 크기를 보여 줍니다.
+
+### 블러로 일부만 흐리게 하기
+
+1. **블러**를 선택하고 **굵기**를 2~16 사이로 조절합니다. 값이 클수록 더 흐려집니다.
+2. 흐리게 할 부분을 대각선으로 드래그합니다. 점선 사각형 안에서 결과를 미리 볼 수 있습니다.
+3. 마우스를 놓으면 점선이 사라지고 블러가 적용됩니다. 범위나 강도를 바꾸려면 `Ctrl+Z`로 취소한 뒤 다시 드래그합니다.
+
+[<img src="docs/screenshots/editor-blur.png" width="760" alt="굵기 6으로 두 번째 항목의 설명에 블러를 적용하는 모습">](docs/screenshots/editor-blur.png)
+
+### 크롭
+
+크롭은 이미지 전체에서 시작합니다. 손잡이로 크기를 조절하거나 가운데를 끌어 이동한 뒤, 선택 영역 아래에서 **크롭 적용** 또는 **크롭 취소**를 누릅니다.
 
 [<img src="docs/screenshots/editor-crop.png" width="680" alt="형광펜과 사각형을 그린 뒤 크롭을 선택한 편집기">](docs/screenshots/editor-crop.png)
 
@@ -82,7 +98,7 @@ Windows 11용 트레이 캡처 앱입니다. 전체화면, 활성 윈도우, 영
 
 단일 파일 배포에서 DLL을 임시 폴더에 푸는 동작은 [.NET 단일 파일 배포 문서](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview#native-libraries)에 설명되어 있습니다.
 
-위 화면은 **Shotfy v1.0.5**의 설정과 편집기로 예제 창을 작업해 캡처했습니다. 이미지를 누르면 원본 PNG를 볼 수 있습니다.
+위 화면은 **Shotfy v1.0.6**의 설정과 편집기로 예제 창을 작업해 캡처했습니다. 이미지를 누르면 원본 PNG를 볼 수 있습니다.
 
 ## 소스와 라이선스
 
