@@ -4,7 +4,7 @@
 
 Windows 11용 트레이 캡처 앱입니다. 전체화면, 활성 윈도우, 영역을 캡처하고 PNG·JPG·WebP로 저장하거나 클립보드에 복사할 수 있습니다.
 
-**Windows x64 · v1.0.6**  ·  [설치판 다운로드](https://github.com/BE0X01/Shotify/releases/download/v1.0.6/shotfy-setup-1.0.6-win-x64.exe)  ·  [무설치판 다운로드](https://github.com/BE0X01/Shotify/releases/download/v1.0.6/shotfy-portable-1.0.6-win-x64.zip)  ·  [최신 릴리스](https://github.com/BE0X01/Shotify/releases/latest)
+**Windows x64 · v1.0.6**  ·  [설치판 다운로드](https://github.com/be0-1/shotfy/releases/download/v1.0.6/shotfy-setup-1.0.6-win-x64.exe)  ·  [무설치판 다운로드](https://github.com/be0-1/shotfy/releases/download/v1.0.6/shotfy-portable-1.0.6-win-x64.zip)  ·  [최신 릴리스](https://github.com/be0-1/shotfy/releases/latest)
 
 v1.0.6에서 [블러 도구](#블러로-일부만-흐리게-하기)를 추가하고 앱, 트레이, 알림, 설치 프로그램의 아이콘을 새 디자인으로 바꿨습니다.
 
